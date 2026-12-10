@@ -2,7 +2,7 @@
 
 A single-page dashboard for exploring the research output of a group of institutions (a conference, consortium, or university system) using open data from [OpenAlex](https://openalex.org). It runs entirely in the browser and needs no database, server-side code or build step.
 
-It comes configured for the 16 Southeastern Conference (SEC) universities. Point it at your own institutions by editing `config.js`.
+config.js has been modified to include Canadian Research Knowledge Network (CRKN) research organizations. Point it at your own institutions by editing `config.js`. All other code is created by and credited to Ben Rawlins.
 
 **Contents**
 
@@ -78,8 +78,8 @@ All settings live in [`config.js`](config.js). Everything in that file is sent t
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `title` | `"SEC Publication Dashboard"` | Page heading and browser-tab title |
-| `groupName` | `"SEC"` | Short name used in headings, e.g. "SEC Collaboration Heatmap" |
+| `title` | `"CRKN Publication Dashboard"` | Page heading and browser-tab title |
+| `groupName` | `"CRKN"` | Short name used in headings, e.g. "SEC Collaboration Heatmap" |
 | `allInstitutionsLabel` | `"All SEC Institutions"` | Label for the first dropdown option, which combines every institution |
 | `contactEmail` | `"you@example.org"` | Sent to OpenAlex as `mailto=` with each request. Leave empty to send none |
 | `openAlexApiKey` | `""` | Optional OpenAlex API key (see [usage limits](#openalex-usage-limits)) |
