@@ -222,7 +222,7 @@
             <div class="card kpi p-2 bc-3">
               <div class="muted">Est. APC Sum</div>
               <div class="kpi-val" id="kpiTotalAPC">$0</div>
-              <button id="calcAPC" class="btn btn-primary calc-btn">Calculate APCs</button>
+              <button id="calcAPC" class="btn btn-primary calc-btn">Estimate APCs</button>
               <div id="apcProgCont" class="progress-container"><div class="progress"><div id="apcBar" class="progress-bar progress-bar-striped progress-bar-animated" style="width: 0%"></div></div></div>
               <div id="apcDone" class="complete-label">✓ COMPLETE <button onclick="resetDeepCalc('APC')" class="btn btn-link p-0 ms-2" style="font-size: 0.6rem; color: #6c757d;">Reset</button></div>
             </div>
@@ -1436,16 +1436,21 @@
         const years = Array.from({length: end - start + 1}, (_, i) => start + i);
         // Respects type/domain filters; OA status is what this chart splits by, so it is not applied
         const baseF = buildFilter(instId, { includeOAStatusFilter: false });
-        const [totalRes, oaRes, goldRes, hybridRes] = await Promise.all([
+        const [totalRes, oaRes, goldRes, greenRes, hybridRes, closedRes, diamondRes] = await Promise.all([
           fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(baseF)}&group_by=publication_year`),
           fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(baseF + ',open_access.is_oa:true')}&group_by=publication_year`),
           fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(baseF + ',open_access.oa_status:gold')}&group_by=publication_year`),
-          fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(baseF + ',open_access.oa_status:hybrid')}&group_by=publication_year`)
+          fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(baseF + ',open_access.oa_status:green')}&group_by=publication_year`),
+          fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(baseF + ',open_access.oa_status:hybrid')}&group_by=publication_year`),
+          fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(baseF + ',open_access.oa_status:closed')}&group_by=publication_year`),
+          fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(baseF + ',open_access.oa_status:diamond')}&group_by=publication_year`)
         ]);
         if (gen !== refreshGen) return;
 
         const mapCounts = (res) => Object.fromEntries((res?.group_by || []).map(d => [d.key, d.count]));
-        const totals = mapCounts(totalRes), oas = mapCounts(oaRes), golds = mapCounts(goldRes), hybrids = mapCounts(hybridRes);
+        const totals = mapCounts(totalRes), oas = mapCounts(oaRes), golds = mapCounts(goldRes),
+          greens = mapCounts(greenRes), hybrids = mapCounts(hybridRes),
+          closeds = mapCounts(closedRes), diamonds = mapCounts(diamondRes);
 
         if (chart) chart.destroy();
         chart = new Chart(document.getElementById('timelineChart'), {
@@ -1454,9 +1459,12 @@
             labels: years,
             datasets: [
               { label: 'Total', data: years.map(y => totalRes ? (totals[y] || 0) : null), borderColor: '#1f5fbf', tension: 0.3 },
-              { label: 'OA (All)', data: years.map(y => oaRes ? (oas[y] || 0) : null), borderColor: '#22c55e', tension: 0.3 },
+              { label: 'OA (All)', data: years.map(y => oaRes ? (oas[y] || 0) : null), borderColor: '#06b6d4', tension: 0.3 },
               { label: 'Gold OA', data: years.map(y => goldRes ? (golds[y] || 0) : null), borderColor: '#fbbf24', borderDash: [5, 5], tension: 0.3 },
-              { label: 'Hybrid OA', data: years.map(y => hybridRes ? (hybrids[y] || 0) : null), borderColor: '#8b5cf6', borderDash: [2, 2], tension: 0.3 }
+              { label: 'Green OA', data: years.map(y => greenRes ? (greens[y] || 0) : null), borderColor: '#16a34a', tension: 0.3 },
+              { label: 'Hybrid OA', data: years.map(y => hybridRes ? (hybrids[y] || 0) : null), borderColor: '#8b5cf6', borderDash: [2, 2], tension: 0.3 },
+              { label: 'Closed', data: years.map(y => closedRes ? (closeds[y] || 0) : null), borderColor: '#6b7280', tension: 0.3 },
+              { label: 'Diamond OA', data: years.map(y => diamondRes ? (diamonds[y] || 0) : null), borderColor: '#db2777', tension: 0.3 }
             ]
           },
           options: { responsive: true, maintainAspectRatio: false }
